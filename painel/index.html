@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Rafa Barbeiro · Painel do Barbeiro · Demonstração</title>
+    <meta name="theme-color" content="#111111" />
+    <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml" />
+    <!-- Atalho na tela inicial do celular: o painel abre como app, sem aparecer no site do cliente. -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Minha agenda" />
+    <link rel="preload" href="../assets/fonts/anton-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="../assets/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/painel.css" />
+    <script type="module" src="../js/painel.js"></script>
+  </head>
+  <body class="painel">
+    <!-- Login da demonstração -->
+    <section class="gate" id="gate" aria-labelledby="gate-title">
+      <div class="gate__card">
+        <p class="gate__brand" data-brand="name">Rafa Barbeiro</p>
+        <h1 id="gate-title" class="gate__title">Minha agenda</h1>
+        <p class="gate__pin-hint">PIN da demonstração: <strong>1234</strong></p>
+        <div class="gate__dots" id="pin-dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <p class="visually-hidden" id="pin-status" aria-live="polite"></p>
+        <p class="gate__error" id="pin-error" role="alert"></p>
+        <div class="keypad" id="keypad" role="group" aria-label="Teclado numérico"></div>
+        <label class="keep">
+          <input type="checkbox" id="keep-open" />
+          <span>Manter conectado neste celular</span>
+        </label>
+        <button class="btn btn--primary btn--big btn--block" type="button" id="quick-enter">Entrar na demo (1 clique)</button>
+        <p class="gate__note">O site do cliente não tem link para cá. Salve este endereço nos favoritos ou use "Adicionar à tela inicial" no navegador do celular: o painel vira um ícone "Minha agenda".</p>
+        <p class="gate__note">Login de demonstração. Em produção, o acesso seria só seu, com senha.</p>
+      </div>
+    </section>
+
+    <!-- Painel -->
+    <div class="app" id="app" hidden>
+      <header class="ptop">
+        <div class="ptop__in">
+          <div class="ptop__brand">
+            <span class="ptop__name" data-brand="name">Rafa Barbeiro</span>
+            <span class="ptop__sub">Painel do barbeiro</span>
+          </div>
+          <div class="ptop__actions">
+            <span class="ptop__clock" id="sim-clock"></span>
+            <a class="btn btn--sm ptop__btn" href="#config" aria-label="Configurações"><span class="ptop__btn-label">Configurações</span></a>
+            <button class="btn btn--sm ptop__btn" type="button" id="logout">Sair</button>
+          </div>
+        </div>
+      </header>
+
+      <p class="closed-note" id="closed-note" hidden></p>
+
+      <main class="pgrid" id="conteudo">
+        <section class="kpis" aria-labelledby="kpi-title">
+          <h2 id="kpi-title" class="panel-title">Resumo de hoje</h2>
+          <ul class="kpi-list" id="kpis"></ul>
+        </section>
+
+        <section class="agenda card" aria-labelledby="agenda-title">
+          <div class="agenda__head">
+            <h2 id="agenda-title" class="panel-title">Agenda</h2>
+            <span class="agenda__day" id="agenda-day"></span>
+          </div>
+          <div class="day-row" id="day-tabs" role="group" aria-label="Dia"></div>
+          <div class="agenda__filters">
+            <div class="seg" id="barber-tabs" role="group" aria-label="Mostrar barbeiro"></div>
+            <ul class="legend" aria-label="Legenda">
+              <li><span class="legend__sw legend__sw--marcado"></span>Marcado</li>
+              <li><span class="legend__sw legend__sw--novo"></span>Novo (pelo site)</li>
+              <li><span class="legend__sw legend__sw--atendido"></span>Atendido</li>
+              <li><span class="legend__sw legend__sw--livre"></span>Livre</li>
+            </ul>
+          </div>
+          <div class="table-wrap" id="table-wrap" tabindex="0" aria-label="Tabela da agenda (role para os lados no celular)">
+            <table class="sched" id="sched">
+              <caption class="visually-hidden" id="sched-caption">Agenda do dia por barbeiro</caption>
+            </table>
+          </div>
+          <p class="card__note">Toque num atendimento para concluir, marcar falta ou cancelar. Horários antes das 09:30 (horário simulado) não aceitam encaixe.</p>
+        </section>
+
+        <aside class="side">
+          <section class="card" aria-labelledby="absent-title">
+            <h2 id="absent-title" class="panel-title">Clientes sumidos</h2>
+            <p class="card__lead">Mais de 30 dias sem vir e sem horário marcado.</p>
+            <ul class="people" id="absent-list"></ul>
+            <p class="card__note">O botão abre o WhatsApp com a mensagem pronta. Você escolhe o contato e envia. Nada é enviado automaticamente.</p>
+          </section>
+
+          <section class="card card--sim" aria-labelledby="sim-title">
+            <span class="tag tag--sim">Simulação</span>
+            <h2 id="sim-title" class="panel-title panel-title--sm">Simulação didática: simular passagem de tempo</h2>
+            <p class="card__lead">Adianta só o relógio da contagem de dias sem vir, para mostrar um cliente entrando em "Clientes sumidos". A agenda não muda.</p>
+            <div class="sim__row">
+              <button class="btn btn--dark" type="button" id="sim-advance">Avançar até o próximo cliente sumir</button>
+              <button class="btn btn--ghost" type="button" id="sim-clear">Voltar ao normal</button>
+            </div>
+            <p class="sim__status" id="sim-status" aria-live="polite"></p>
+          </section>
+
+          <section class="card" aria-labelledby="bday-title">
+            <h2 id="bday-title" class="panel-title">Aniversariantes</h2>
+            <ul class="people" id="bday-list"></ul>
+          </section>
+
+          <section class="card" id="config" aria-labelledby="config-title">
+            <h2 id="config-title" class="panel-title">Configurações</h2>
+            <label class="switch">
+              <input type="checkbox" id="loyalty-toggle" />
+              <span class="switch__track" aria-hidden="true"></span>
+              <span class="switch__text">
+                <strong>Cartão fidelidade</strong> <span class="tag">Opcional</span>
+                <small>Mostra na agenda quantos cortes o cliente já fez (meta: 10). Desligado por padrão.</small>
+              </span>
+            </label>
+            <div class="config__reset">
+              <button class="btn btn--danger" type="button" id="reset-demo">Reiniciar demo</button>
+              <small>Volta a agenda, os clientes e a simulação ao cenário inicial, neste aparelho.</small>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Detalhe do atendimento -->
+    <dialog class="fit" id="appt-dialog" aria-labelledby="appt-title">
+      <div class="fit__form">
+        <header class="fit__head">
+          <h2 id="appt-title" class="fit__title"></h2>
+          <p id="appt-sub" class="fit__sub"></p>
+        </header>
+        <div class="fit__body" id="appt-body"></div>
+        <footer class="fit__foot fit__foot--actions" id="appt-foot"></footer>
+      </div>
+    </dialog>
+
+    <!-- Encaixe -->
+    <dialog class="fit" id="fit-dialog" aria-labelledby="fit-title">
+      <form class="fit__form" id="fit-form" novalidate>
+        <header class="fit__head">
+          <h2 id="fit-title" class="fit__title">Encaixar</h2>
+          <p id="fit-sub" class="fit__sub"></p>
+        </header>
+        <div class="fit__body">
+          <div class="field">
+            <label for="fit-name">Nome do cliente</label>
+            <input class="input" id="fit-name" type="text" maxlength="40" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="fit-service">Serviço</label>
+            <select class="input" id="fit-service"></select>
+            <small>Só aparecem serviços que cabem inteiros nesse horário.</small>
+          </div>
+          <div class="field">
+            <label for="fit-phone">WhatsApp (opcional)</label>
+            <input class="input" id="fit-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="(21) 99999-0000" />
+          </div>
+          <p class="field-error" id="fit-error" role="alert"></p>
+        </div>
+        <footer class="fit__foot">
+          <button class="btn btn--ghost" type="button" id="fit-cancel">Voltar</button>
+          <button class="btn btn--primary" type="submit">Salvar encaixe</button>
+        </footer>
+      </form>
+    </dialog>
+  </body>
+</html>

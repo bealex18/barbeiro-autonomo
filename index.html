@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Rafa Barbeiro · Agende seu horário · Demonstração</title>
+    <meta name="description" content="Demonstração comercial: site de barbeiro autônomo com agendamento pelo celular." />
+    <meta name="theme-color" content="#111111" />
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/anton-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/inter-latin-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/site.css" />
+    <script type="module" src="js/site.js"></script>
+  </head>
+  <body class="site">
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="topbar">
+      <div class="wrap topbar__in">
+        <a class="topbar__brand" href="#topo">
+          <span class="topbar__name display" data-brand="name">Rafa Barbeiro</span>
+          <span class="topbar__place" data-brand="place">Méier · Rio de Janeiro</span>
+        </a>
+        <button class="btn btn--primary topbar__cta" type="button" data-book>Agendar</button>
+      </div>
+      <div class="pole" role="presentation"></div>
+    </header>
+
+    <main id="conteudo">
+      <!-- Topo: o que importa é marcar -->
+      <section class="hero" id="topo" aria-labelledby="hero-title">
+        <div class="wrap hero__grid">
+          <div class="hero__text">
+            <h1 id="hero-title" class="hero__title display">Aqui você é sempre o primeiro da cadeira.</h1>
+            <p class="hero__lead">Marca pelo celular, chega no horário e senta. Sem fila na porta.</p>
+
+            <button class="btn btn--primary btn--big hero__cta" type="button" data-book>Agendar meu horário</button>
+
+            <div class="hero__slots" aria-labelledby="slots-title">
+              <div class="hero__slots-head">
+                <h2 id="slots-title" class="hero__slots-title">Próximos horários livres</h2>
+                <span class="tag tag--sim">Agenda simulada</span>
+              </div>
+              <div class="slot-chips" id="hero-slots">
+                <span class="slot-chips__loading">Carregando horários…</span>
+              </div>
+            </div>
+
+            <ol class="howto" aria-label="Como funciona">
+              <li><strong>1.</strong> Escolhe o serviço</li>
+              <li><strong>2.</strong> Marca o dia e o horário</li>
+              <li><strong>3.</strong> Chega e senta</li>
+            </ol>
+          </div>
+          <figure class="hero__logo">
+            <!-- Troque assets/img/logo.svg pela logo do barbeiro. -->
+            <img src="assets/img/logo.svg" width="400" height="400" alt="Espaço para a logo do barbeiro" fetchpriority="high" />
+          </figure>
+        </div>
+      </section>
+
+      <!-- Serviços -->
+      <section class="section" id="servicos" aria-labelledby="services-title">
+        <div class="wrap">
+          <h2 id="services-title" class="section__title display">Serviços</h2>
+          <ul class="service-list" id="service-list"></ul>
+        </div>
+      </section>
+
+      <!-- O barbeiro (autônomo: uma pessoa, não uma equipe) -->
+      <section class="section section--alt pro" id="barbeiro" aria-labelledby="barber-name">
+        <div class="wrap pro__wrap">
+          <p class="pro__bg-name display" id="barber-bg-name" aria-hidden="true">Rafa</p>
+          <div class="pro__info">
+            <p class="pro__eyebrow">Seu barbeiro <span class="tag tag--sim">Foto ilustrativa</span></p>
+            <h2 class="pro__name display" id="barber-name">Rafa</h2>
+            <p class="pro__slogan display" id="barber-slogan"></p>
+            <button class="btn btn--primary pro__btn" type="button" data-book>Agendar meu horário</button>
+          </div>
+          <!-- Recorte com fundo transparente: troque em js/config.js (barbers[0].cutout). -->
+          <img class="pro__photo" id="barber-photo" src="assets/img/barbeiro-solo.webp" width="760" height="912" loading="lazy" decoding="async" alt="Foto do barbeiro" />
+        </div>
+      </section>
+
+      <!-- Exemplos de corte -->
+      <section class="section" aria-labelledby="gallery-title">
+        <div class="wrap">
+          <div class="section__head">
+            <h2 id="gallery-title" class="section__title display">Todo tipo de cabelo</h2>
+            <span class="tag tag--sim">Fotos ilustrativas</span>
+          </div>
+          <ul class="gallery">
+            <li>
+              <img src="assets/img/corte-lateral.webp" width="600" height="800" loading="lazy" decoding="async" alt="Cabelo liso curto no topo com degradê nas laterais, visto de lado, contra parede cinza lisa" />
+              <span>Liso</span>
+            </li>
+            <li>
+              <img src="assets/img/corte-cacheado.webp" width="600" height="800" loading="lazy" decoding="async" alt="Cabelo cacheado volumoso no topo com laterais baixas em degradê, cliente de capa na cadeira" />
+              <span>Cacheado</span>
+            </li>
+            <li>
+              <img src="assets/img/corte-crespo.webp" width="600" height="800" loading="lazy" decoding="async" alt="Cabelo crespo sendo aparado na máquina, cliente de costas com capa na cadeira" />
+              <span>Crespo</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Depoimentos -->
+      <section class="section section--alt" aria-labelledby="quotes-title">
+        <div class="wrap">
+          <div class="section__head">
+            <h2 id="quotes-title" class="section__title display">Quem corta comigo</h2>
+            <span class="tag tag--sim">Depoimentos ilustrativos de exemplo</span>
+          </div>
+          <ul class="quotes">
+            <li class="quote">
+              <p>"Marquei na hora do almoço e às seis já tava sentado. Não fiquei nem cinco minutos esperando."</p>
+              <span class="quote__who">Carlos · Méier, RJ <em>(exemplo)</em></span>
+            </li>
+            <li class="quote">
+              <p>"Antes eu chegava e tinha três na frente. Agora marco o degradê do sábado na quinta e pronto."</p>
+              <span class="quote__who">Anderson · Cachambi, RJ <em>(exemplo)</em></span>
+            </li>
+            <li class="quote">
+              <p>"Levo meu filho depois da escola. Marco pelo celular e o barbeiro já sabe que é corte infantil."</p>
+              <span class="quote__who">Renata · Mooca, SP <em>(exemplo)</em></span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Fechamento: a mesma ação de sempre -->
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="wrap closing__in">
+          <h2 id="closing-title" class="closing__title display">Bora marcar?</h2>
+          <button class="btn btn--primary btn--big" type="button" data-book>Agendar meu horário</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="contato">
+      <div class="wrap footer__grid">
+        <div>
+          <p class="footer__name display" data-brand="name">Rafa Barbeiro</p>
+          <p id="footer-address">Rua Dias da Cruz, 000 · Méier, Rio de Janeiro</p>
+          <p class="footer__note" id="footer-address-note">Endereço fictício da demonstração</p>
+        </div>
+        <div>
+          <p class="footer__label">Horário</p>
+          <p id="footer-hours">Terça a sábado, 9h às 20h</p>
+          <p class="footer__note">Almoço das 12h às 13h. Domingo e segunda: fechado.</p>
+        </div>
+        <div>
+          <p class="footer__label">WhatsApp do barbeiro</p>
+          <a class="btn footer__wa" id="footer-wa" href="https://wa.me/" target="_blank" rel="noopener noreferrer"></a>
+          <p class="footer__note">Na demo, abre o WhatsApp sem destinatário: o barbeiro é fictício.</p>
+        </div>
+      </div>
+      <div class="wrap footer__demo">
+        <p>Demonstração comercial. Barbeiro, clientes e depoimentos são fictícios. Os dados ficam salvos só neste aparelho.</p>
+        <button class="btn btn--sm footer__reset" type="button" id="reset-demo">Reiniciar demo</button>
+      </div>
+    </footer>
+
+    <!-- Barra fixa inferior (celular) -->
+    <div class="bottombar">
+      <button class="btn btn--primary btn--big btn--block" type="button" data-book>Agendar meu horário</button>
+    </div>
+
+    <!-- Agendamento em 3 passos -->
+    <dialog class="booking" id="booking" aria-labelledby="booking-title">
+      <form method="dialog" class="booking__form" novalidate>
+        <header class="booking__head">
+          <div>
+            <h2 id="booking-title" class="booking__title">Agendar horário</h2>
+            <ol class="booking__steps" aria-label="Etapas">
+              <li data-step-dot="1">Serviço</li>
+              <li data-step-dot="2">Horário</li>
+              <li data-step-dot="3">Seus dados</li>
+            </ol>
+          </div>
+          <button class="booking__close" type="button" data-close aria-label="Fechar"></button>
+        </header>
+        <div class="booking__body" id="booking-body"></div>
+        <footer class="booking__foot" id="booking-foot"></footer>
+      </form>
+    </dialog>
+
+    <noscript><p class="noscript">Ative o JavaScript para agendar.</p></noscript>
+  </body>
+</html>

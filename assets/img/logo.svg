@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Sua logo">
+  <!-- Espaço reservado: troque este arquivo pela logo da barbearia (mesmo nome, logo.svg ou ajuste o caminho no index.html). -->
+  <rect width="400" height="400" fill="#ffffff"/>
+  <circle cx="200" cy="200" r="184" fill="none" stroke="#111111" stroke-width="6" stroke-dasharray="18 14"/>
+  <circle cx="200" cy="200" r="150" fill="#f2f2f2"/>
+  <text x="200" y="196" text-anchor="middle" font-family="Anton, Impact, 'Arial Black', sans-serif" font-size="64" letter-spacing="2" fill="#111111">SUA LOGO</text>
+  <text x="200" y="240" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="20" fill="#5c5c5c">aqui</text>
+</svg>

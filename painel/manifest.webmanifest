@@ -1,0 +1,10 @@
+{
+  "name": "Minha agenda · Painel do barbeiro",
+  "short_name": "Minha agenda",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111",
+  "icons": [{ "src": "../assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

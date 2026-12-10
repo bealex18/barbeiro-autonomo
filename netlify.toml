@@ -1,0 +1,30 @@
+# Site estático: sem build e sem dependências. Publica a pasta como está.
+[build]
+  publish = "."
+  command = ""
+
+# Demonstração comercial: nunca indexar em buscadores.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Content-Type = "text/javascript; charset=utf-8"
+
+# Testes e documentação de desenvolvimento não precisam ser servidos.
+[[redirects]]
+  from = "/tests/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/docs/*"
+  to = "/404.html"
+  status = 404
+  force = true
