@@ -72,6 +72,10 @@ export const CONFIG = Object.freeze({
     absentDays: 30, // mais que isso sem vir = cliente sumido
     pin: '1234',
     sampleClientPhone: '(21) 99999-0000', // cliente de exemplo para testar o reconhecimento
+    // Botão "Ver site do cliente / Painel" no topo do site do cliente.
+    // true na demonstração comercial (quem apresenta alterna entre as duas telas).
+    // false na versão final: o site não mostra o painel e o barbeiro entra por /painel/.
+    showPanelLink: true,
   },
 
   limits: {

@@ -256,6 +256,12 @@ textarea {
   text-decoration: none;
   background: var(--white);
   white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.demo-switch a:not([aria-current='page']):hover {
+  background: var(--gray-100);
 }
 .demo-switch a[aria-current='page'] {
   background: var(--black);
@@ -394,6 +400,54 @@ dialog {
 }
 dialog::backdrop {
   background: rgba(17, 17, 17, 0.86);
+}
+
+/* ---------- Crédito GBA Systems (quem desenvolveu) ----------
+   Assinatura discreta no canto inferior. A marca é SVG embutido:
+   barras em currentColor e a barra de destaque em --gba-accent,
+   então funciona em fundo claro e escuro sem trocar arquivo. */
+.gba-credit {
+  --gba-accent: #0f766e; /* destaque para fundo claro */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--gray-500);
+  white-space: nowrap;
+  opacity: 0.78;
+  transition: opacity 0.25s ease;
+}
+.gba-credit:hover {
+  opacity: 1;
+}
+.gba-credit--dark {
+  --gba-accent: #2dd4bf; /* destaque para fundo escuro */
+  color: var(--gray-300);
+}
+.gba-credit__mark {
+  width: 20px;
+  height: 16px;
+  flex: none;
+  color: var(--black);
+}
+.gba-credit__accent {
+  fill: var(--gba-accent);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gba-credit:hover .gba-credit__accent {
+  transform: scaleY(1.25);
+}
+.gba-credit__name {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--black);
+}
+.gba-credit--dark .gba-credit__mark,
+.gba-credit--dark .gba-credit__name {
+  color: var(--white);
 }
 
 @media (prefers-reduced-motion: reduce) {

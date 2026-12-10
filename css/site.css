@@ -382,6 +382,12 @@
   border-color: var(--gray-500);
   color: var(--white);
 }
+/* Crédito GBA: canto inferior direito do rodapé */
+.footer__credit {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s4);
+}
 @media (min-width: 768px) {
   .footer__grid {
     grid-template-columns: repeat(3, 1fr);
@@ -836,6 +842,8 @@
   user-select: none;
   z-index: 0;
 }
+/* Mesmo efeito da Equipe do cadeira-um-astryx (.member): a foto cresce 3%
+   a partir da base quando o mouse passa pela seção do barbeiro. */
 .pro__photo {
   position: relative;
   z-index: 1;
@@ -850,6 +858,18 @@
   border-radius: 0;
   box-shadow: none;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.14));
+  transition: transform 0.35s ease;
+  transform-origin: center bottom;
+}
+@media (hover: hover) {
+  .pro__wrap:hover .pro__photo {
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro__photo {
+    transition: none;
+  }
 }
 .pro__info {
   position: relative;
@@ -876,6 +896,17 @@
   font-size: clamp(44px, 12vw, 72px);
   line-height: 0.95;
   text-transform: uppercase;
+}
+.pro__spec {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+}
+.pro__spec:empty {
+  display: none;
 }
 .pro__slogan {
   margin: 0;

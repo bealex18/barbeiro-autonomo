@@ -74,13 +74,14 @@ export function mountDemoBanner({ current, branding, config = CONFIG, base = '/'
     'div',
     { class: 'demo-banner', role: 'region', 'aria-label': 'Aviso de demonstração' },
     h('p', { class: 'demo-banner__label' }, h('strong', { text: 'Demonstração comercial' }), ' · Simulação local'),
-    // O site do cliente não mostra link para o painel: o barbeiro entra direto por /painel/.
-    current === 'painel'
+    // No site do cliente o botão só aparece com demo.showPanelLink (demonstração comercial).
+    // Na versão final fica false e o barbeiro entra direto por /painel/.
+    current === 'painel' || config.demo.showPanelLink
       ? h(
           'nav',
           { class: 'demo-switch', 'aria-label': 'Alternar área da demonstração' },
-          h('a', { href: siteHref, text: 'Ver site do cliente' }),
-          h('a', { href: painelHref, 'aria-current': 'page', text: 'Painel' }),
+          h('a', { href: siteHref, 'aria-current': current === 'painel' ? null : 'page', text: 'Ver site do cliente' }),
+          h('a', { href: painelHref, 'aria-current': current === 'painel' ? 'page' : null, text: 'Painel' }),
         )
       : null,
     salesUrl

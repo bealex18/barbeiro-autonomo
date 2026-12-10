@@ -10,11 +10,17 @@ body.painel {
   min-height: calc(100svh - var(--banner-h));
   display: grid;
   place-items: center;
+  grid-template-rows: 1fr auto;
   padding: var(--s5) var(--s4) calc(var(--s5) + var(--safe-bottom));
   background: var(--gray-100);
 }
 .gate[hidden] {
   display: none;
+}
+/* Crédito GBA: canto inferior direito da tela de PIN */
+.gate__credit {
+  justify-self: end;
+  margin-top: var(--s4);
 }
 .gate__card {
   width: min(380px, 100%);
@@ -216,6 +222,15 @@ body.painel {
     align-items: start;
     padding-top: var(--s5);
   }
+}
+
+/* Crédito GBA: canto inferior direito do painel, alinhado à grade */
+.pfoot {
+  max-width: 1320px;
+  margin: calc(-1 * var(--s5)) auto 0;
+  padding: 0 var(--s4) calc(var(--s5) + var(--safe-bottom));
+  display: flex;
+  justify-content: flex-end;
 }
 
 .card {

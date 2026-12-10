@@ -55,7 +55,9 @@ function renderTeam() {
   const img = $('#barber-photo');
   img.src = `${base}${b.cutout || b.photo}`;
   img.alt = b.photoAlt;
+  $('#barber-specialty').textContent = b.specialty || '';
 }
+
 
 function renderFooter() {
   $('#footer-address').textContent = branding.custom.bairro ? `${branding.neighborhood} · seu endereço aqui` : CONFIG.shop.address;

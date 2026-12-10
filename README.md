@@ -3,10 +3,18 @@
 Demonstração B2B para o barbeiro que trabalha sozinho: uma cadeira, um barbeiro. Mesma base, ideias e paleta da versão "barbearia de bairro" (pasta `cadeira-um-astryx`), adaptada para uma pessoa só. Pensada para abrir pelo link do WhatsApp, no celular. O barbeiro da demo é fictício: **Rafa Barbeiro**, Méier, Rio de Janeiro.
 
 - **Site do cliente** (`/`): a **logo no topo** (espaço "Sua logo" na demo, arquivo `assets/img/logo.svg`), o botão "Agendar meu horário" e os próximos horários livres; depois serviços (sem preço), **Seu barbeiro** (foto do barbeiro e o slogan embaixo, no lugar de "Equipe"), "Todo tipo de cabelo" (liso, cacheado, crespo), depoimentos de exemplo e endereço. Agendamento em 3 passos **sem escolha de profissional** (serviço, horário, seus dados), com reconhecimento do cliente pelo WhatsApp.
-- **Painel do barbeiro** (`/painel/`, tela "Minha agenda"): **oculto para o cliente**. O site não tem nenhum link para ele. Para entrar fácil:
+- **Painel do barbeiro** (`/painel/`, tela "Minha agenda"): nesta demonstração comercial o botão **"Ver site do cliente / Painel"** aparece no topo do site, para quem apresenta alternar entre as telas. **Na versão final, ponha `demo.showPanelLink: false` no `js/config.js`**: o painel fica oculto para o cliente e o site não tem nenhum link para ele. Para entrar fácil:
   - salve `/painel/` nos favoritos ou use "Adicionar à tela inicial" no celular (o painel tem `manifest.webmanifest` e vira um ícone "Minha agenda");
   - marque **Manter conectado neste celular** para não digitar o PIN toda vez (**Sair** desliga).
   - PIN da demo **1234** (ou "Entrar na demo (1 clique)"). Resumo do dia, **agenda em tabela de uma coluna** (horários × o barbeiro), encaixe, concluir/falta/cancelar, clientes sumidos, aniversariantes, simulação didática e configurações.
+
+### Assinatura GBA Systems
+
+"Desenvolvido por GBA Systems" fica no canto inferior direito do rodapé do site, da tela de PIN e do painel. A marca é SVG embutido (classe `.gba-credit` em `css/base.css`): barras em `currentColor` e destaque verde-água, com versão para fundo escuro (`.gba-credit--dark`).
+
+### Interação no barbeiro
+
+Mesmo padrão da Equipe do `cadeira-um-astryx`: ao passar o mouse pela seção "Seu barbeiro", a foto cresce 3% a partir da base (`transform: scale(1.03)`, 0,35 s). A especialidade (`barbers[0].specialty`) aparece como texto embaixo do nome. Sem efeito no celular nem com "reduzir movimento" ligado. Estilos em `.pro__photo` (`css/site.css`).
 
 ### Visual (v2, "mais simples")
 

@@ -99,9 +99,14 @@ test('amarelo só nos botões de agendar e vermelho só no painel', () => {
   assert.equal(yellowUses, 0, 'site.css não usa amarelo fora de .btn--primary (base.css)');
 });
 
-test('site do cliente não mostra link para o painel', () => {
+test('link para o painel no site do cliente só pela chave demo.showPanelLink', () => {
   for (const p of ['index.html', 'js/site.js', '404.html']) assert.ok(!/painel\//.test(read(p)), p);
-  assert.match(read('js/ui.js'), /current === 'painel'/);
+  assert.match(read('js/ui.js'), /current === 'painel' \|\| config\.demo\.showPanelLink/);
+  assert.equal(typeof CONFIG.demo.showPanelLink, 'boolean');
+});
+
+test('crédito GBA Systems no site e no painel', () => {
+  for (const p of ['index.html', 'painel/index.html']) assert.match(read(p), /class="gba-credit__name">GBA Systems</, p);
 });
 
 test('topo mostra o espaço da logo, não foto de pessoa', () => {
