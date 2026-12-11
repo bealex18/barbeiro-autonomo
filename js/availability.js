@@ -2,7 +2,7 @@
 // Regras: grade de 30 min, expediente, almoço/bloqueios, agendamentos ativos
 // e duração INTEGRAL do serviço (um serviço bloqueia todo horário que seu intervalo sobrepõe).
 
-import { CONFIG, ACTIVE_STATUSES, getService } from './config.js';
+import { CONFIG, ACTIVE_STATUSES, serviceCombo } from './config.js';
 import { addDays, dateKey, timeToMin, minToTime, weekdayOf } from './utils.js';
 
 export function isOpenDay(key, config = CONFIG) {
@@ -100,10 +100,10 @@ export function pickBarber({ dateKey: key, time, duration, appointments = [], co
   return best;
 }
 
-// Horários livres do dia para um serviço. barberId pode ser 'any'.
-// Retorna [{ time, barberId }].
-export function availableSlots({ dateKey: key, serviceId, barberId = 'any', appointments = [], config = CONFIG, now = null }) {
-  const service = getService(serviceId, config);
+// Horários livres do dia para um serviço (serviceId) ou vários (serviceIds,
+// duração somada). barberId pode ser 'any'. Retorna [{ time, barberId }].
+export function availableSlots({ dateKey: key, serviceId, serviceIds, barberId = 'any', appointments = [], config = CONFIG, now = null }) {
+  const service = serviceCombo(serviceIds ?? [serviceId], config);
   if (!service || !isOpenDay(key, config)) return [];
   const out = [];
   for (const time of gridTimes(config)) {

@@ -29,9 +29,6 @@ export const CONFIG = Object.freeze({
   services: [
     { id: 'corte', name: 'Corte', duration: 30, description: 'Máquina e tesoura, com acabamento na navalha.' },
     { id: 'barba', name: 'Barba', duration: 25, description: 'Barba aparada e contornada na navalha.' },
-    { id: 'corte-barba', name: 'Corte + Barba', duration: 50, description: 'Corte e barba no mesmo horário.' },
-    { id: 'degrade', name: 'Degradê', duration: 40, description: 'Degradê na máquina, do zero até a altura que você pedir.' },
-    { id: 'pezinho', name: 'Pezinho', duration: 10, description: 'Acerto da nuca e das costeletas entre um corte e outro.' },
     { id: 'sobrancelha', name: 'Sobrancelha', duration: 10, description: 'Limpeza da sobrancelha na navalha.' },
   ],
 
@@ -48,6 +45,9 @@ export const CONFIG = Object.freeze({
       photo: 'assets/img/barbeiro-rafa.webp',
       cutout: 'assets/img/barbeiro-solo.webp',
       photoAlt: 'Rafa, barbeiro, sorrindo, de avental preto, com tesoura e pente na mão',
+      // Número REAL do barbeiro, só dígitos com DDI (ex.: '5521999999999'). Recebe o aviso de cada
+      // agendamento feito pelo site. Vazio = o WhatsApp abre sem destinatário e o cliente escolhe o contato.
+      whatsapp: '',
     },
   ],
 
@@ -66,7 +66,7 @@ export const CONFIG = Object.freeze({
   },
 
   demo: {
-    schemaVersion: 1,
+    schemaVersion: 2, // suba ao mudar serviços ou o formato salvo: força o cenário novo
     virtualTime: '09:30', // "agora" simulado sobre o dia da demo
     horizonDays: 7, // dias abertos mostrados à frente (contando hoje)
     absentDays: 30, // mais que isso sem vir = cliente sumido
@@ -89,6 +89,28 @@ export const STATUSES = Object.freeze(['marcado', 'atendido', 'cancelado', 'falt
 
 export function getService(id, config = CONFIG) {
   return config.services.find((s) => s.id === id) || null;
+}
+
+// Vários serviços no mesmo horário (ex.: Corte + Barba): nomes na ordem da
+// configuração e duração somada. null se nenhum serviço válido.
+export function serviceCombo(ids, config = CONFIG) {
+  const wanted = new Set(Array.isArray(ids) ? ids : [ids]);
+  const services = config.services.filter((s) => wanted.has(s.id));
+  if (!services.length) return null;
+  return {
+    ids: services.map((s) => s.id),
+    name: services.map((s) => s.name).join(' + '),
+    duration: services.reduce((sum, s) => sum + s.duration, 0),
+  };
+}
+
+// Serviços de um agendamento (agendamentos antigos só têm serviceId).
+export function appointmentServiceIds(a) {
+  return Array.isArray(a?.serviceIds) && a.serviceIds.length ? a.serviceIds : [a?.serviceId];
+}
+
+export function appointmentServiceName(a, config = CONFIG) {
+  return serviceCombo(appointmentServiceIds(a), config)?.name ?? '';
 }
 
 export function getBarber(id, config = CONFIG) {

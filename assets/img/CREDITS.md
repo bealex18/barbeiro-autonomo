@@ -6,7 +6,7 @@ Todas as fotos são de banco de imagem com licença livre para uso comercial, se
 |---|---|---|---|---|
 | `corte-lateral.webp` (600×800) | Tipos de cabelo: liso | Brian Silva | https://www.pexels.com/pt-br/foto/39559325/ | [Licença Pexels](https://www.pexels.com/pt-br/license/) |
 | `corte-cacheado.webp` (600×800) | Tipos de cabelo: cacheado | Clark Enzzo | https://www.pexels.com/pt-br/foto/27467943/ | [Licença Pexels](https://www.pexels.com/pt-br/license/) |
-| `corte-crespo.webp` (600×800) | Tipos de cabelo: crespo (recorte do cliente, sem o rosto do barbeiro) | Wallace Castro | https://www.pexels.com/pt-br/foto/26491836/ | [Licença Pexels](https://www.pexels.com/pt-br/license/) |
+| `corte-crespo.webp` (600×800) | Tipos de cabelo: crespo (recorte 3:4 em preto e branco de imagem enviada pelo dono do projeto) | Não informado | Imagem fornecida pelo dono do projeto | Confirme a licença de uso antes de publicar |
 | `barbeiro-solo.webp` (760×912, fundo transparente) | Recorte do barbeiro na seção "Seu barbeiro" | Imagem enviada pelo dono do projeto ("Barbeiro sorridente com tesoura e pente.png") | — | Uso autorizado pelo dono do projeto; confirme a origem antes de publicar |
 | `barbeiro-rafa.webp` (480×480) | Avatar do barbeiro no painel, recortado da mesma imagem | idem | — | idem |
 

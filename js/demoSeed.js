@@ -2,7 +2,7 @@
 // Todas as datas são OFFSETS relativos a demoToday, nunca datas fixas,
 // e sempre caem em dias abertos.
 
-import { CONFIG, getService } from './config.js';
+import { CONFIG, serviceCombo } from './config.js';
 import { addDays } from './utils.js';
 import { openDaysFrom, openDayAtLeastDaysAgo } from './availability.js';
 
@@ -39,47 +39,47 @@ const CLIENTS = [
 // Barbeiro autônomo: uma cadeira só, todo mundo marca com o mesmo barbeiro.
 const B = CONFIG.barbers[0].id;
 
-// Agenda de hoje: [clienteId, hora, serviço, status]
+// Agenda de hoje: [clienteId, hora, serviço (ou lista de serviços), status]
 const TODAY = [
   ['c_bruno', '09:00', 'corte', 'atendido'],
-  ['c_diego', '09:30', 'degrade', 'marcado'],
-  ['c_felipe', '10:30', 'corte-barba', 'marcado'],
-  ['c_gustavo', '11:30', 'pezinho', 'marcado'],
+  ['c_diego', '09:30', 'corte', 'marcado'],
+  ['c_felipe', '10:30', ['corte', 'barba'], 'marcado'],
+  ['c_gustavo', '11:30', 'sobrancelha', 'marcado'],
   ['c_henrique', '13:00', 'corte', 'marcado'],
   ['c_paulo', '13:30', 'corte', 'faltou'],
-  ['c_igor', '14:00', 'degrade', 'marcado'],
+  ['c_igor', '14:00', 'corte', 'marcado'],
   ['c_wesley', '15:00', 'corte', 'cancelado'],
   ['c_kaua', '15:30', 'corte', 'marcado'],
   ['c_lucas', '16:30', 'barba', 'marcado'],
-  ['c_matheus', '18:00', 'corte-barba', 'marcado'],
+  ['c_matheus', '18:00', ['corte', 'barba'], 'marcado'],
 ];
 
 // Próximos dias abertos: [índice do dia aberto (1 = amanhã), clienteId, hora, serviço]
 const UPCOMING = [
   [1, 'c_alexandre', '10:00', 'corte'],
   [1, 'c_caio', '11:00', 'barba'],
-  [1, 'c_daniel', '14:00', 'degrade'],
+  [1, 'c_daniel', '14:00', 'corte'],
   [2, 'c_rodrigo', '09:00', 'corte'],
 ];
 
 // Histórico (atendidos): [clienteId, dias atrás (mínimo), serviço]
 const HISTORY = [
-  ['c_joao', 12, 'degrade'],
-  ['c_joao', 33, 'degrade'],
+  ['c_joao', 12, 'corte'],
+  ['c_joao', 33, 'corte'],
   ['c_joao', 56, 'corte'],
   ['c_eduardo', 20, 'corte'],
   ['c_eduardo', 44, 'corte'],
-  ['c_leandro', 25, 'corte-barba'],
+  ['c_leandro', 25, ['corte', 'barba']],
   ['c_bruno', 27, 'corte'],
-  ['c_diego', 22, 'degrade'],
-  ['c_felipe', 28, 'corte-barba'],
+  ['c_diego', 22, 'corte'],
+  ['c_felipe', 28, ['corte', 'barba']],
   ['c_henrique', 24, 'corte'],
-  ['c_igor', 21, 'degrade'],
-  ['c_sergio', 26, 'corte-barba'],
-  ['c_marcos', 35, 'degrade'],
-  ['c_marcos', 62, 'degrade'],
+  ['c_igor', 21, 'corte'],
+  ['c_sergio', 26, ['corte', 'barba']],
+  ['c_marcos', 35, 'corte'],
+  ['c_marcos', 62, 'corte'],
   ['c_renato', 48, 'barba'],
-  ['c_renato', 75, 'corte-barba'],
+  ['c_renato', 75, ['corte', 'barba']],
   ['c_fabio', 62, 'corte'],
   ['c_fabio', 90, 'corte'],
 ];
@@ -101,18 +101,20 @@ export function buildSeed(todayKey, config = CONFIG) {
   const byId = Object.fromEntries(clients.map((c) => [c.id, c]));
 
   let n = 0;
-  const make = (clientId, barberId, key, time, serviceId, status, source = 'seed') => {
+  const make = (clientId, barberId, key, time, services, status, source = 'seed') => {
+    const combo = serviceCombo(services, config);
     const c = byId[clientId];
     return {
       id: `seed_${++n}`,
       clientId,
       clientName: c.name,
       phone: c.phone,
-      serviceId,
+      serviceId: combo.ids[0],
+      serviceIds: combo.ids,
       barberId,
       dateKey: key,
       time,
-      duration: getService(serviceId, config).duration,
+      duration: combo.duration,
       status,
       source,
       isNew: false,

@@ -59,7 +59,7 @@ test('demoToday em dia fechado: hoje vira terça e relógio é 09:30', () => {
 test('createAppointment revalida disponibilidade e duração', () => {
   const store = mk();
   const day = addDays(store.todayKey, 1);
-  const ok = store.createAppointment({ serviceId: 'corte-barba', barberId: 'duda', dateKey: day, time: '15:00', clientName: 'Teste', phone: '21977776666' });
+  const ok = store.createAppointment({ serviceIds: ['corte', 'barba'], barberId: 'duda', dateKey: day, time: '15:00', clientName: 'Teste', phone: '21977776666' });
   assert.ok(ok.ok);
   const clash = store.createAppointment({ serviceId: 'corte', barberId: 'duda', dateKey: day, time: '15:30', clientName: 'Outro', phone: '21977775555' });
   assert.equal(clash.ok, false);
@@ -101,7 +101,7 @@ test('KPIs reagem a criar, concluir, faltar e cancelar', () => {
   assert.equal(k1.done, k0.done + 1);
   assert.equal(k1.missedOrCanceled, k0.missedOrCanceled + 2);
   assert.equal(k1.scheduled, k0.scheduled - 3);
-  const r = store.createAppointment({ serviceId: 'pezinho', barberId: 'leo', dateKey: store.todayKey, time: '19:30', clientName: 'Encaixe', source: 'encaixe' });
+  const r = store.createAppointment({ serviceId: 'sobrancelha', barberId: 'leo', dateKey: store.todayKey, time: '19:30', clientName: 'Encaixe', source: 'encaixe' });
   assert.ok(r.ok);
   assert.equal(store.getKpis().scheduled, k1.scheduled + 1);
 });
@@ -118,7 +118,7 @@ test('histórico: só "atendido" conta; concluir atualiza o cliente', () => {
   const after = store2.getClients().find((c) => c.id === 'c_diego');
   assert.equal(after.visits, before.visits + 1);
   assert.equal(after.lastVisit, store2.todayKey);
-  assert.equal(after.lastService, 'Degradê');
+  assert.equal(after.lastService, 'Corte');
 });
 
 test('reconhecimento do cliente pelo WhatsApp (qualquer formato)', () => {
@@ -127,7 +127,7 @@ test('reconhecimento do cliente pelo WhatsApp (qualquer formato)', () => {
     const c = store.findClientByPhone(p);
     assert.ok(c, p);
     assert.equal(c.name, 'João Pereira');
-    assert.equal(c.lastService, 'Degradê');
+    assert.equal(c.lastService, 'Corte');
     assert.equal(c.lastBarber, 'Rafa');
   }
   assert.equal(store.findClientByPhone('21900001111'), null);
@@ -230,4 +230,19 @@ test('manter conectado neste aparelho fica salvo nas configurações', () => {
   assert.equal(a.getSettings().keepPanelOpen, false);
   a.updateSettings({ keepPanelOpen: true });
   assert.equal(mk(WED, storage).getSettings().keepPanelOpen, true);
+});
+
+test('vários serviços no mesmo horário: duração somada e nome combinado', () => {
+  const store = mk();
+  const day = addDays(store.todayKey, 2);
+  const r = store.createAppointment({ serviceIds: ['barba', 'corte'], barberId: 'rafa', dateKey: day, time: '15:00', clientName: 'Combo', phone: '21966665555' });
+  assert.ok(r.ok);
+  assert.deepEqual(r.appointment.serviceIds, ['corte', 'barba']); // ordem da configuração
+  assert.equal(r.appointment.serviceId, 'corte');
+  assert.equal(r.appointment.duration, 55);
+  // 55 min a partir das 15:00 ocupa 15:00 e 15:30
+  const slots = store.getAvailableSlots({ dateKey: day, serviceIds: ['sobrancelha'], barberId: 'rafa' }).map((s) => s.time);
+  assert.ok(!slots.includes('15:00') && !slots.includes('15:30'));
+  assert.ok(slots.includes('16:00'));
+  assert.equal(store.createAppointment({ serviceIds: [], barberId: 'rafa', dateKey: day, time: '17:00', clientName: 'Nada' }).reason, 'servico');
 });

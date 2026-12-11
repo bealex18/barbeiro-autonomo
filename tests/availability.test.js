@@ -37,8 +37,8 @@ test('serviço de 50 min às 09:00 bloqueia 09:00 e 09:30, libera 10:00', () => 
   assert.ok(slots.includes('10:00'));
 });
 
-test('duração integral: degradê (40) não cabe às 11:30 por causa do almoço', () => {
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'degrade', barberId: 'rafa' }).map((s) => s.time);
+test('duração integral: Corte + Sobrancelha (40) não cabe às 11:30 por causa do almoço', () => {
+  const slots = availableSlots({ dateKey: DAY, serviceIds: ['corte', 'sobrancelha'], barberId: 'rafa' }).map((s) => s.time);
   assert.ok(slots.includes('11:00'));
   assert.ok(!slots.includes('11:30'));
   assert.ok(!slots.includes('12:00'));
@@ -47,16 +47,16 @@ test('duração integral: degradê (40) não cabe às 11:30 por causa do almoço
 });
 
 test('duração integral: não passa do fechamento', () => {
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'corte-barba', barberId: 'rafa' }).map((s) => s.time);
+  const slots = availableSlots({ dateKey: DAY, serviceIds: ['corte', 'barba'], barberId: 'rafa' }).map((s) => s.time);
   assert.ok(slots.includes('19:00'));
   assert.ok(!slots.includes('19:30')); // 19:30 + 50 > 20:00
-  const curto = availableSlots({ dateKey: DAY, serviceId: 'pezinho', barberId: 'rafa' }).map((s) => s.time);
+  const curto = availableSlots({ dateKey: DAY, serviceId: 'sobrancelha', barberId: 'rafa' }).map((s) => s.time);
   assert.ok(curto.includes('19:30'));
 });
 
 test('serviço novo não pode invadir um agendamento que começa no meio', () => {
   const appointments = [appt({ barberId: 'rafa', time: '10:30', duration: 30 })];
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'degrade', barberId: 'rafa', appointments }).map((s) => s.time);
+  const slots = availableSlots({ dateKey: DAY, serviceIds: ['corte', 'sobrancelha'], barberId: 'rafa', appointments }).map((s) => s.time);
   assert.ok(!slots.includes('10:00')); // 10:00–10:40 sobrepõe 10:30
   assert.ok(slots.includes('09:30')); // 09:30–10:10 cabe
 });
@@ -105,7 +105,7 @@ test('Qualquer barbeiro: precisa estar livre durante TODA a duração', () => {
   appointments.push(appt({ barberId: 'leo', time: '09:00', duration: 25 }));
   const chosen = pickBarber({ dateKey: DAY, time: '09:00', duration: 50, appointments, config: TEAM });
   assert.equal(chosen, 'duda');
-  const slots = availableSlots({ dateKey: DAY, serviceId: 'corte-barba', barberId: 'any', appointments, config: TEAM });
+  const slots = availableSlots({ dateKey: DAY, serviceIds: ['corte', 'barba'], barberId: 'any', appointments, config: TEAM });
   assert.equal(slots.find((s) => s.time === '09:00').barberId, 'duda');
 });
 

@@ -98,6 +98,25 @@ export function waShareUrl(text) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
+// Aviso de novo agendamento para o barbeiro: o cliente envia do próprio WhatsApp.
+export function bookingMessage({ shopName, barberName, clientName, phone, serviceName, duration, when }) {
+  return [
+    `Olá, ${barberName}! Novo agendamento pelo site da ${shopName}:`,
+    `• Cliente: ${clientName}`,
+    `• WhatsApp: ${phone}`,
+    `• Serviço: ${serviceName} (${duration} min)`,
+    `• Dia: ${when}`,
+  ].join('\n');
+}
+
+// Com número do barbeiro (só dígitos com DDI): abre a conversa com ele.
+// Sem número: abre o WhatsApp sem destinatário (o cliente escolhe o contato).
+export function barberWhatsappUrl(number, text) {
+  const digits = String(number ?? '').replace(/\D/g, '');
+  if (!digits) return waShareUrl(text);
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
 export function salesMessage(shopName) {
   return `Olá! Vi a demonstração do site + painel para barbeiro autônomo (${shopName}) e quero um para o meu atendimento.`;
 }

@@ -14,7 +14,7 @@
 // A interface NUNCA lê localStorage diretamente: tudo passa por aqui.
 // Este módulo não toca em window na importação (roda no Node para os testes).
 
-import { CONFIG, STATUSES, getService } from './config.js';
+import { CONFIG, STATUSES, serviceCombo } from './config.js';
 import { normalizePhone, sanitizeText, timeToMin, uid } from './utils.js';
 import { availableSlots, checkInterval, computeDemoToday, isOpenDay, openDaysFrom, pickBarber } from './availability.js';
 import { buildSeed } from './demoSeed.js';
@@ -170,8 +170,8 @@ export class LocalDataStore {
     return a ? { ...a } : null;
   }
 
-  getAvailableSlots({ dateKey, serviceId, barberId = 'any' }) {
-    return availableSlots({ dateKey, serviceId, barberId, appointments: this.state.appointments, config: this.config, now: this.nowRef() });
+  getAvailableSlots({ dateKey, serviceId, serviceIds, barberId = 'any' }) {
+    return availableSlots({ dateKey, serviceId, serviceIds, barberId, appointments: this.state.appointments, config: this.config, now: this.nowRef() });
   }
 
   findClientByPhone(phone) {
@@ -180,9 +180,9 @@ export class LocalDataStore {
     return this.getClients().find((c) => c.phone === p) || null;
   }
 
-  // input: { serviceId, barberId ('any' ou id), dateKey, time, clientName, phone, source }
+  // input: { serviceIds (ou serviceId), barberId ('any' ou id), dateKey, time, clientName, phone, source }
   createAppointment(input) {
-    const service = getService(input.serviceId, this.config);
+    const service = serviceCombo(input.serviceIds ?? [input.serviceId], this.config);
     if (!service) return { ok: false, reason: 'servico', message: 'Escolha um serviço.' };
     const name = sanitizeText(input.clientName ?? '', 40);
     if (name.length < 2) return { ok: false, reason: 'nome', message: 'Informe o nome.' };
@@ -218,7 +218,8 @@ export class LocalDataStore {
       clientId: client.id,
       clientName: name,
       phone: phone || '',
-      serviceId: service.id,
+      serviceId: service.ids[0], // principal (compatível com agendamentos antigos)
+      serviceIds: service.ids,
       barberId,
       dateKey: input.dateKey,
       time: input.time,

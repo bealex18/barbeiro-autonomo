@@ -648,6 +648,49 @@
   outline-offset: 2px;
 }
 
+/* Serviços: múltipla escolha, com caixinha de marcar no canto */
+.choice--check .choice__box {
+  position: relative;
+  padding-right: 36px;
+}
+.choice--check input:checked + .choice__box {
+  padding-right: 35.5px;
+}
+.choice--check .choice__box::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border: 1.5px solid var(--gray-500);
+  border-radius: 3px;
+  background: var(--white) center / 12px no-repeat;
+}
+.choice--check input:checked + .choice__box::after {
+  border-color: var(--black);
+  background-color: var(--black);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5 5 9l5-6' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.choice-hint {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--gray-500);
+}
+.choice-group .field-error,
+.choice-total {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.choice-total {
+  font-size: 14px;
+  font-weight: 600;
+}
+.choice-total:empty {
+  display: none;
+}
+
 .pick-summary {
   display: flex;
   justify-content: space-between;

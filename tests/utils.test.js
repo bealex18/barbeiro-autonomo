@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizePhone, formatPhone, sanitizeText, salesWhatsappUrl, salesMessage, waShareUrl, relativeDayLabel, timeToMin, minToTime } from '../js/utils.js';
+import { normalizePhone, formatPhone, sanitizeText, salesWhatsappUrl, salesMessage, waShareUrl, barberWhatsappUrl, bookingMessage, relativeDayLabel, timeToMin, minToTime } from '../js/utils.js';
 
 test('normalizePhone: com/sem 55, com/sem nono dígito, pontuação', () => {
   const canon = '21999990000';
@@ -67,4 +67,14 @@ test('relativeDayLabel', () => {
 test('timeToMin / minToTime', () => {
   assert.equal(timeToMin('09:30'), 570);
   assert.equal(minToTime(570), '09:30');
+});
+
+test('barberWhatsappUrl: com número abre a conversa do barbeiro; sem número, sem destinatário', () => {
+  const text = bookingMessage({ shopName: 'Cadeira Um', barberName: 'Vini', clientName: 'João & Cia', phone: '(21) 99999-0000', serviceName: 'Corte', duration: 30, when: 'Hoje, 11/12 às 09:30' });
+  assert.match(text, /^Olá, Vini! Novo agendamento pelo site da Cadeira Um:/);
+  assert.match(text, /Serviço: Corte \(30 min\)/);
+  const url = barberWhatsappUrl('55 (21) 98888-7777', text);
+  assert.ok(url.startsWith('https://wa.me/5521988887777?text='));
+  assert.equal(decodeURIComponent(url.split('text=')[1]), text);
+  assert.equal(barberWhatsappUrl('', text), waShareUrl(text));
 });

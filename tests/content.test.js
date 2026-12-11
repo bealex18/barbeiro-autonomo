@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONFIG } from '../js/config.js';
+import { CONFIG, serviceCombo, appointmentServiceName } from '../js/config.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -42,7 +42,8 @@ test('rótulos de honestidade presentes', () => {
   assert.match(site, /Fotos ilustrativas/);
   assert.match(site, /Agenda simulada/);
   const painel = read('painel/index.html');
-  assert.match(painel, /Simulação didática: simular passagem de tempo/);
+  // Decisão do dono: painel sem aniversariantes, cartão fidelidade e simulação didática.
+  for (const gone of [/Aniversariantes/, /Cartão fidelidade/, /Simulação didática/]) assert.ok(!gone.test(painel), String(gone));
   assert.match(painel, /Nada é enviado automaticamente/);
   assert.match(read('js/painel.js'), /Agora · \$\{clock\.time\} \(simulado\)/);
 });
@@ -113,4 +114,23 @@ test('topo mostra o espaço da logo, não foto de pessoa', () => {
   const html = read('index.html');
   assert.match(html, /assets\/img\/logo\.svg/);
   assert.ok(!/hero-corte-perfil/.test(html));
+});
+
+test('serviços: só Corte, Barba e Sobrancelha', () => {
+  assert.deepEqual(CONFIG.services.map((s) => s.id), ['corte', 'barba', 'sobrancelha']);
+});
+
+test('agendamento: WhatsApp obrigatório no passo 1 e aviso ao barbeiro ao confirmar', () => {
+  const site = read('js/site.js');
+  assert.match(site, /Informe seu WhatsApp com DDD para continuar/);
+  assert.match(site, /window\.open\(notifyUrl\(r\.appointment\)/);
+  for (const b of CONFIG.barbers) assert.equal(typeof b.whatsapp, 'string', b.id);
+  assert.match(read('index.html'), /Modelos de corte/);
+});
+
+test('serviceCombo soma durações e junta nomes; agendamento antigo (só serviceId) segue funcionando', () => {
+  assert.deepEqual(serviceCombo(['sobrancelha', 'corte']), { ids: ['corte', 'sobrancelha'], name: 'Corte + Sobrancelha', duration: 40 });
+  assert.equal(serviceCombo([]), null);
+  assert.equal(appointmentServiceName({ serviceId: 'barba' }), 'Barba');
+  assert.equal(appointmentServiceName({ serviceId: 'corte', serviceIds: ['corte', 'barba'] }), 'Corte + Barba');
 });

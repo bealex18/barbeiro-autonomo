@@ -1,7 +1,7 @@
 // Dados derivados (puros): histórico do cliente, clientes sumidos,
 // aniversariantes e KPIs do dia. Só "atendido" conta como corte concluído.
 
-import { CONFIG, getService, getBarber } from './config.js';
+import { CONFIG, getBarber, appointmentServiceIds, appointmentServiceName } from './config.js';
 import { addDays, daysBetween } from './utils.js';
 import { isActive } from './availability.js';
 
@@ -26,8 +26,9 @@ export function deriveClients(clients, appointments, { todayKey, offsetDays = 0,
       visits: history.length,
       history,
       lastVisit: last ? last.dateKey : null,
-      lastService: last ? getService(last.serviceId, config)?.name : null,
+      lastService: last ? appointmentServiceName(last, config) : null,
       lastServiceId: last ? last.serviceId : null,
+      lastServiceIds: last ? appointmentServiceIds(last) : null,
       lastBarberId: last ? last.barberId : null,
       lastBarber: last ? getBarber(last.barberId, config)?.name : null,
       daysSince,

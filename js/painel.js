@@ -1,7 +1,7 @@
-// Painel do barbeiro (/painel/): PIN, KPIs, agenda, sumidos, aniversariantes,
-// simulação didática e configurações. Tudo lido e escrito via DataStore.
+// Painel do barbeiro (/painel/): PIN, KPIs, agenda, clientes sumidos
+// e configurações. Tudo lido e escrito via DataStore.
 
-import { CONFIG, getService, getBarber } from './config.js';
+import { CONFIG, getBarber, appointmentServiceName } from './config.js';
 import { LocalDataStore } from './store.js';
 import { resolveBranding, withBranding } from './branding.js';
 import { checkInterval, gridTimes } from './availability.js';
@@ -141,7 +141,6 @@ function renderAgenda() {
   const step = CONFIG.slotStepMinutes;
   const dayAppts = store.getAppointments({ dateKey: ui.dateKey });
   const all = store.getAppointments();
-  const bdayToday = new Set(store.getBirthdays(0).map((c) => c.id));
   const minDur = Math.min(...CONFIG.services.map((s) => s.duration));
   const barbers = visibleBarbers();
   const covered = Object.fromEntries(barbers.map((b) => [b.id, 0]));
@@ -186,7 +185,7 @@ function renderAgenda() {
       if (active) {
         const span = Math.max(1, Math.ceil((timeToMin(active.time) - m + active.duration) / step));
         covered[b.id] = span - 1;
-        tr.append(h('td', { rowspan: String(span), class: 'sched__cell' }, apptCell(active, bdayToday)));
+        tr.append(h('td', { rowspan: String(span), class: 'sched__cell' }, apptCell(active)));
         continue;
       }
       if (brk) {
@@ -225,13 +224,12 @@ function renderAgenda() {
   }
 }
 
-function apptCell(a, bdayToday) {
-  const service = getService(a.serviceId);
+function apptCell(a) {
+  const service = { name: appointmentServiceName(a) };
   const isNew = a.isNew && a.status === 'marcado';
   const tags = [];
   if (isNew) tags.push(h('span', { class: 'tag tag--red', text: 'Novo' }));
   if (a.status === 'atendido') tags.push(h('span', { class: 'tag status--atendido', text: 'Atendido' }));
-  if (bdayToday.has(a.clientId) && ui.dateKey === store.todayKey) tags.push(h('span', { class: 'tag badge-bday' }, icon('cake', 13), 'Aniversário'));
   return h(
     'button',
     { class: `appt appt--${a.status}${isNew ? ' appt--new' : ''}`, type: 'button', 'data-appt': a.id, onclick: () => openDetail(a.id), 'aria-label': `${a.clientName}, ${service?.name}, ${a.time}. ${STATUS_LABEL[a.status]}. Abrir detalhes.` },
@@ -255,27 +253,23 @@ function closedLine(a) {
 function openDetail(id) {
   const a = store.getAppointment(id);
   if (!a) return;
-  const service = getService(a.serviceId);
+  const service = { name: appointmentServiceName(a) };
   const client = store.getClients().find((c) => c.id === a.clientId);
-  const settings = store.getSettings();
   const closed = a.status === 'cancelado' || a.status === 'faltou';
-  const bday = store.getBirthdays(0).some((c) => c.id === a.clientId) && a.dateKey === store.todayKey;
 
   $('#appt-title').textContent = a.clientName;
   $('#appt-sub').textContent = `${barberName(a.barberId)} · ${relativeDayLabel(a.dateKey, store.todayKey)}, ${shortDate(a.dateKey)} · ${a.time}–${minToTime(timeToMin(a.time) + a.duration)}`;
 
   const tags = [h('span', { class: `tag status--${a.status}`, text: STATUS_LABEL[a.status] })];
   if (a.isNew && a.status === 'marcado') tags.push(h('span', { class: 'tag tag--red', text: 'Novo' }));
-  if (bday) tags.push(h('span', { class: 'tag badge-bday' }, icon('cake', 13), 'Aniversário hoje'));
   if (a.source === 'site') tags.push(h('span', { class: 'tag', text: 'Marcado pelo site' }));
   if (a.source === 'encaixe') tags.push(h('span', { class: 'tag', text: 'Encaixe' }));
 
   const rows = [
-    ['Serviço', `${service?.name ?? a.serviceId} (${a.duration} min)`],
+    ['Serviço', `${service.name || a.serviceId} (${a.duration} min)`],
     ['WhatsApp', a.phone ? formatPhone(a.phone) : 'Não informado'],
     ['Histórico', client?.visits ? `${client.visits} ${client.visits === 1 ? 'corte' : 'cortes'} · último: ${client.lastService} com ${client.lastBarber}` : 'Primeira vez'],
   ];
-  if (settings.loyaltyEnabled && client) rows.push(['Fidelidade', `${client.visits % CONFIG.loyaltyGoal}/${CONFIG.loyaltyGoal} cortes`]);
 
   $('#appt-body').replaceChildren(
     ...[
@@ -347,11 +341,11 @@ function saveFit(e) {
   toast(`Encaixe salvo: ${r.appointment.clientName} às ${r.appointment.time} com ${barberName(fit.barberId)}.`);
 }
 
-// ---------- Sumidos e aniversariantes ----------
+// ---------- Clientes sumidos ----------
 function renderAbsent() {
   const list = store.getAbsentClients();
   if (!list.length) {
-    $('#absent-list').replaceChildren(h('li', { class: 'people__empty', text: 'Ninguém sumido agora. Use a simulação didática abaixo para ver como funciona.' }));
+    $('#absent-list').replaceChildren(h('li', { class: 'people__empty', text: 'Ninguém sumido agora.' }));
     return;
   }
   $('#absent-list').replaceChildren(
@@ -367,44 +361,10 @@ function renderAbsent() {
   );
 }
 
-function renderBirthdays() {
-  const list = store.getBirthdays(7);
-  if (!list.length) {
-    $('#bday-list').replaceChildren(h('li', { class: 'people__empty', text: 'Nenhum aniversariante nos próximos 7 dias.' }));
-    return;
-  }
-  $('#bday-list').replaceChildren(
-    ...list.map((c) => {
-      const when = c.inDays === 0 ? 'Hoje' : c.inDays === 1 ? 'Amanhã' : `Em ${c.inDays} dias`;
-      const msg = `Parabéns, ${firstName(c.name)}! A equipe da ${branding.name} deseja um ótimo aniversário.`;
-      return h(
-        'li',
-        { class: 'person' },
-        h('div', { class: 'person__info' }, h('p', { class: 'person__name' }, c.name, ' ', h('span', { class: 'tag tag--yellow', text: when }))),
-        h('a', { class: 'btn btn--sm person__wa', href: waShareUrl(msg), target: '_blank', rel: 'noopener noreferrer' }, icon('whatsapp', 18), 'Mandar parabéns'),
-      );
-    }),
-  );
-}
-
-// ---------- Simulação e configurações ----------
-function renderSim() {
-  const off = store.getSimulatedOffset();
-  $('#sim-status').textContent = off ? `Tempo simulado: +${off} dias na contagem de "dias sem vir".` : 'Sem simulação de tempo ativa.';
-  $('#sim-clear').hidden = !off;
-}
-
-function renderSettings() {
-  $('#loyalty-toggle').checked = store.getSettings().loyaltyEnabled;
-}
-
 function renderAll() {
   renderKpis();
   renderAgenda();
   renderAbsent();
-  renderBirthdays();
-  renderSim();
-  renderSettings();
 }
 
 let started = false;
@@ -442,22 +402,8 @@ function startApp() {
     }
     window.location.reload();
   });
-  $('#sim-advance').addEventListener('click', () => {
-    const before = new Set(store.getAbsentClients().map((c) => c.id));
-    const r = store.simulateTimePassageForDemo();
-    const added = store.getAbsentClients().filter((c) => !before.has(c.id));
-    toast(added.length ? `+${r.addedDays} dias simulados: ${added.map((c) => firstName(c.name)).join(', ')} entrou em "Clientes sumidos".` : `+${r.addedDays} dias simulados.`);
-  });
-  $('#sim-clear').addEventListener('click', () => {
-    store.clearTimeSimulation();
-    toast('Simulação de tempo desligada.');
-  });
-  $('#loyalty-toggle').addEventListener('change', (e) => {
-    store.updateSettings({ loyaltyEnabled: e.target.checked });
-    toast(e.target.checked ? 'Cartão fidelidade ligado.' : 'Cartão fidelidade desligado.');
-  });
   $('#reset-demo').addEventListener('click', () => {
-    if (!window.confirm('Reiniciar a demonstração? A agenda, os clientes e a simulação voltam ao cenário inicial neste aparelho.')) return;
+    if (!window.confirm('Reiniciar a demonstração? A agenda e os clientes voltam ao cenário inicial neste aparelho.')) return;
     store.resetDemo();
     ui.dateKey = store.todayKey;
     toast('Demo reiniciada.');

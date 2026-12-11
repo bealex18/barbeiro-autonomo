@@ -1,10 +1,10 @@
 // Site do cliente (/): seções, prévia de horários e agendamento em 3 passos.
 
-import { CONFIG, getService, getBarber } from './config.js';
+import { CONFIG, getBarber, serviceCombo, appointmentServiceIds } from './config.js';
 import { LocalDataStore } from './store.js';
 import { resolveBranding } from './branding.js';
 import { h, icon, mountDemoBanner, toast, setupSync, safeSession, applyBranding, siteBase } from './ui.js';
-import { relativeDayLabel, shortDate, formatPhone, normalizePhone, waShareUrl, minToTime, timeToMin } from './utils.js';
+import { relativeDayLabel, shortDate, formatPhone, normalizePhone, waShareUrl, barberWhatsappUrl, bookingMessage, minToTime, timeToMin } from './utils.js';
 
 const store = new LocalDataStore();
 const branding = resolveBranding({ search: window.location.search, session: safeSession() });
@@ -38,7 +38,7 @@ function renderServices() {
           h('h3', { class: 'service-row__name' }, s.name, h('span', { class: 'service-row__dur', text: `${s.duration} min` })),
           h('p', { class: 'service-row__desc', text: s.description }),
         ),
-        h('button', { class: 'btn btn--sm service-row__btn', type: 'button', onclick: () => openBooking({ serviceId: s.id }), 'aria-label': `Agendar ${s.name}` }, 'Agendar'),
+        h('button', { class: 'btn btn--sm service-row__btn', type: 'button', onclick: () => openBooking({ serviceIds: [s.id] }), 'aria-label': `Agendar ${s.name}` }, 'Agendar'),
       ),
     ),
   );
@@ -99,7 +99,7 @@ function renderHeroSlots() {
           class: 'slot-chip',
           type: 'button',
           'aria-label': `${relativeDayLabel(s.dateKey, store.todayKey)} às ${s.time}${SOLO ? '' : ` com ${barberName(s.barberId)}`}. Agendar corte.`,
-          onclick: () => openBooking({ serviceId: 'corte', barberId: s.barberId, dateKey: s.dateKey, time: s.time }),
+          onclick: () => openBooking({ serviceIds: ['corte'], barberId: s.barberId, dateKey: s.dateKey, time: s.time }),
         },
         h('span', { class: 'slot-chip__day', text: relativeDayLabel(s.dateKey, store.todayKey) }),
         h('span', { class: 'slot-chip__time', text: s.time }),
@@ -121,7 +121,7 @@ function initialState(preset = {}) {
     lookup: '',
     recognized: null,
     repeating: false,
-    serviceId: preset.serviceId || 'corte',
+    serviceIds: preset.serviceIds || ['corte'], // um ou mais serviços no mesmo horário
     barberId: SOLO ? solo.id : preset.barberId || 'any',
     dateKey: preset.dateKey || null,
     time: preset.time || null,
@@ -155,7 +155,20 @@ function goTo(step) {
 }
 
 function primaryAction() {
-  if (state.step === 1) goTo(2);
+  if (state.step === 1) {
+    // WhatsApp obrigatório já na escolha do serviço; pelo menos um serviço marcado.
+    const errors = {};
+    if (!normalizePhone(state.lookup)) errors.lookup = 'Informe seu WhatsApp com DDD para continuar.';
+    if (!state.serviceIds.length) errors.services = 'Escolha pelo menos um serviço.';
+    if (Object.keys(errors).length) {
+      state.errors = errors;
+      renderStep1();
+      body.querySelector(errors.lookup ? '#lookup' : 'input[name="service"]')?.focus();
+      return;
+    }
+    state.errors = {};
+    goTo(2);
+  }
   else if (state.step === 2) {
     ensureSelection();
     if (state.time) goTo(3);
@@ -190,9 +203,10 @@ function continueBtn(label = 'Continuar') {
   return h('button', { class: 'btn btn--primary booking__next', type: 'submit' }, label, icon('arrow', 18));
 }
 
-// Passo 1: reconhecimento opcional + serviço + barbeiro
+// Passo 1: WhatsApp (obrigatório, reconhece quem já cortou) + serviço + barbeiro
 function renderStep1() {
   const result = h('div', { class: 'recog__result', 'aria-live': 'polite' });
+  const lookupError = state.errors.lookup ? h('p', { class: 'field-error', id: 'err-lookup', text: state.errors.lookup }) : null;
   const input = h('input', {
     class: 'input',
     id: 'lookup',
@@ -200,9 +214,19 @@ function renderStep1() {
     inputmode: 'tel',
     autocomplete: 'tel',
     placeholder: '(21) 99999-0000',
+    required: true,
+    'aria-required': 'true',
     value: state.lookup,
+    'aria-invalid': state.errors.lookup ? 'true' : null,
+    'aria-describedby': state.errors.lookup ? 'err-lookup' : null,
     oninput: (e) => {
       state.lookup = e.target.value;
+      if (state.errors.lookup && normalizePhone(state.lookup)) {
+        delete state.errors.lookup;
+        lookupError?.remove();
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+      }
       updateRecognition(result);
     },
   });
@@ -219,22 +243,37 @@ function renderStep1() {
   const recog = h(
     'div',
     { class: 'recog' },
-    h('div', { class: 'field' }, h('label', { for: 'lookup', text: 'Já cortou aqui? Informe seu WhatsApp.' }), input, h('small', { text: 'Opcional. Na demo, os dados ficam salvos só neste aparelho.' })),
+    h('div', { class: 'field' }, h('label', { for: 'lookup', text: 'Seu WhatsApp (obrigatório)' }), input, lookupError, h('small', { text: 'Se você já cortou aqui, a gente lembra do seu último corte. Na demo, os dados ficam salvos só neste aparelho.' })),
     sample,
     result,
   );
 
+  // Múltipla escolha: dá para marcar mais de um serviço no mesmo horário (ex.: Corte + Barba).
+  const total = h('p', { class: 'choice-total', 'aria-live': 'polite' });
+  const servicesError = h('p', { class: 'field-error', id: 'err-services' });
+  const updateTotal = () => {
+    const combo = serviceCombo(state.serviceIds);
+    total.textContent = combo ? `Selecionado: ${combo.name} · ${combo.duration} min` : '';
+    servicesError.textContent = state.errors.services || '';
+    servicesError.hidden = !state.errors.services;
+  };
   const services = h(
     'fieldset',
-    { class: 'choice-group' },
-    h('legend', { text: 'Serviço' }),
+    { class: 'choice-group', 'aria-describedby': 'err-services' },
+    h('legend', {}, 'Serviços ', h('span', { class: 'choice-hint', text: '(pode marcar mais de um)' })),
     ...CONFIG.services.map((s) =>
-      choice('service', s.id, state.serviceId === s.id, [h('span', { class: 'choice__name', text: s.name }), h('span', { class: 'choice__meta', text: `${s.duration} min` })], () => {
-        state.serviceId = s.id;
+      choice('service', s.id, state.serviceIds.includes(s.id), [h('span', { class: 'choice__name', text: s.name }), h('span', { class: 'choice__meta', text: `${s.duration} min` })], (e) => {
+        const others = state.serviceIds.filter((id) => id !== s.id);
+        state.serviceIds = serviceCombo(e.target.checked ? [...others, s.id] : others)?.ids ?? [];
         state.repeating = false;
-      }),
+        if (state.serviceIds.length) delete state.errors.services;
+        updateTotal();
+      }, false, 'checkbox'),
     ),
+    servicesError,
+    total,
   );
+  updateTotal();
 
   const barbers = h(
     'fieldset',
@@ -251,12 +290,12 @@ function renderStep1() {
   footButtons(h('span'), continueBtn());
 }
 
-function choice(name, value, checked, content, onchange, withPhoto = false) {
+function choice(name, value, checked, content, onchange, withPhoto = false, type = 'radio') {
   const id = `${name}-${value}`;
   return h(
     'label',
-    { class: 'choice', for: id },
-    h('input', { type: 'radio', name, id, value, checked, onchange }),
+    { class: `choice${type === 'checkbox' ? ' choice--check' : ''}`, for: id },
+    h('input', { type, name, id, value, checked, onchange }),
     h('span', { class: `choice__box${withPhoto ? ' choice__box--photo' : ''}` }, ...content),
   );
 }
@@ -268,7 +307,7 @@ function updateRecognition(box) {
   if (!phone) return box.replaceChildren(h('p', { class: 'recog__hint', text: 'Digite o número com DDD.' }));
   const c = state.recognized;
   if (!c) return box.replaceChildren(h('p', { class: 'recog__hint', text: 'Número novo por aqui. Sem problema: é só escolher abaixo.' }));
-  if (!c.lastServiceId) {
+  if (!c.lastServiceIds) {
     return box.replaceChildren(h('div', { class: 'welcome' }, h('p', { class: 'welcome__title', text: `Bem-vindo de volta, ${firstName(c.name)}!` })));
   }
   box.replaceChildren(
@@ -292,7 +331,7 @@ function firstName(name) {
 }
 
 function repeatLast(c) {
-  state.serviceId = c.lastServiceId;
+  state.serviceIds = c.lastServiceIds;
   state.barberId = c.lastBarberId; // sugerido; dá para trocar no passo 2
   state.repeating = true;
   state.dateKey = null;
@@ -305,7 +344,7 @@ function repeatLast(c) {
 // Garante dia e horário válidos (recalcula sempre a partir do DataStore).
 function ensureSelection() {
   const days = store.getOpenDays();
-  const slotsOf = (key) => store.getAvailableSlots({ dateKey: key, serviceId: state.serviceId, barberId: state.barberId });
+  const slotsOf = (key) => store.getAvailableSlots({ dateKey: key, serviceIds: state.serviceIds, barberId: state.barberId });
   if (!state.dateKey || !days.includes(state.dateKey) || !slotsOf(state.dateKey).length) {
     state.dateKey = days.find((k) => slotsOf(k).length) || days[0];
     state.time = null;
@@ -319,7 +358,7 @@ function ensureSelection() {
 // Passo 2: dia relativo + horário
 function renderStep2() {
   const { days, slots, slotsOf } = ensureSelection();
-  const service = getService(state.serviceId);
+  const service = serviceCombo(state.serviceIds);
 
   const head = h(
     'div',
@@ -425,7 +464,7 @@ function renderStep2() {
 // Passo 3: dados + resumo + confirmação
 function renderStep3() {
   ensureSelection();
-  const service = getService(state.serviceId);
+  const service = serviceCombo(state.serviceIds);
   if (!state.phone && normalizePhone(state.lookup)) state.phone = formatPhone(state.lookup);
   if (!state.name && state.recognized) state.name = state.recognized.name;
   const who = state.barberId === 'any' ? `${barberName(state.slotBarberId)} (escolhido automaticamente)` : barberName(state.barberId);
@@ -437,7 +476,7 @@ function renderStep3() {
   fill(body, 
     h('h3', { class: 'booking__h', tabindex: '-1', text: 'Seus dados' }),
     h('div', { class: 'field' }, h('label', { for: 'bk-name', text: 'Nome' }), nameInput, err('name')),
-    h('div', { class: 'field' }, h('label', { for: 'bk-phone', text: 'WhatsApp' }), phoneInput, err('phone'), h('small', { text: 'Na demo, os dados ficam salvos só neste aparelho. Nenhuma mensagem é enviada.' })),
+    h('div', { class: 'field' }, h('label', { for: 'bk-phone', text: 'WhatsApp' }), phoneInput, err('phone'), h('small', { text: 'Ao confirmar, o WhatsApp abre com o aviso pronto para o barbeiro. É só tocar em enviar.' })),
     h(
       'dl',
       { class: 'summary' },
@@ -461,7 +500,7 @@ function confirmBooking() {
     return;
   }
   const r = store.createAppointment({
-    serviceId: state.serviceId,
+    serviceIds: state.serviceIds,
     barberId: state.barberId,
     dateKey: state.dateKey,
     time: state.time,
@@ -477,12 +516,29 @@ function confirmBooking() {
     return;
   }
   state.result = r.appointment;
+  // Abre o WhatsApp do barbeiro ainda dentro do clique em "Confirmar" (senão o navegador bloqueia a janela).
+  window.open(notifyUrl(r.appointment), '_blank', 'noopener');
   goTo('done');
+}
+
+// Link do aviso ao barbeiro que vai atender (no "Qualquer barbeiro", o que o sistema escolheu).
+function notifyUrl(a) {
+  const service = serviceCombo(appointmentServiceIds(a));
+  const text = bookingMessage({
+    shopName: branding.name,
+    barberName: barberName(a.barberId),
+    clientName: a.clientName,
+    phone: formatPhone(a.phone),
+    serviceName: service.name,
+    duration: service.duration,
+    when: `${dayLabel(a.dateKey)} às ${a.time}`,
+  });
+  return barberWhatsappUrl(getBarber(a.barberId)?.whatsapp, text);
 }
 
 function renderDone() {
   const a = state.result;
-  const service = getService(a.serviceId);
+  const service = serviceCombo(appointmentServiceIds(a));
   fill(body, 
     h(
       'div',
@@ -491,8 +547,10 @@ function renderDone() {
       h('h3', { class: 'booking__h done__title', tabindex: '-1', text: 'Horário marcado!' }),
       h('p', { class: 'done__line' }, h('strong', { text: `${dayLabel(a.dateKey)} às ${a.time}` })),
       h('p', { class: 'done__line', text: `${service.name} com ${barberName(a.barberId)} · ${service.duration} min` }),
-      h('p', { class: 'note', text: `Pronto, ${firstName(a.clientName)}. Da próxima vez, informe seu WhatsApp no começo e a gente lembra do seu último corte (neste aparelho).` }),
-      h('p', { class: 'note', text: 'Demonstração: nenhuma mensagem foi enviada. Num sistema de produção, a confirmação sairia por um serviço de WhatsApp oficial, que não faz parte desta demo.' }),
+      h('p', { class: 'note-strong', text: `Falta só avisar ${barberName(a.barberId)}: envie a mensagem que abriu no WhatsApp.` }),
+      h('a', { class: 'btn btn--dark done__wa', href: notifyUrl(a), target: '_blank', rel: 'noopener noreferrer' }, icon('whatsapp', 20), `Avisar ${barberName(a.barberId)} no WhatsApp`),
+      getBarber(a.barberId)?.whatsapp ? null : h('p', { class: 'note', text: 'Demonstração: o barbeiro ainda não tem número cadastrado, então o WhatsApp abre sem destinatário.' }),
+      h('p', { class: 'note', text: `Pronto, ${firstName(a.clientName)}. Da próxima vez, a gente lembra do seu último corte pelo seu WhatsApp (neste aparelho).` }),
     ),
   );
   footButtons(h('span'), h('button', { class: 'btn', type: 'button', onclick: () => dialog.close() }, 'Fechar'));
