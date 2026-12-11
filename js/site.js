@@ -11,6 +11,11 @@ const branding = resolveBranding({ search: window.location.search, session: safe
 const base = siteBase();
 
 applyBranding(branding);
+// A logo é do Rafa: com outro nome (?nome=), mostra o espaço "Sua logo" no lugar.
+if (branding.custom.nome) {
+  document.querySelectorAll('[data-brand-logo]').forEach((el) => (el.hidden = true));
+  document.querySelectorAll('[data-brand-placeholder]').forEach((el) => (el.hidden = false));
+}
 mountDemoBanner({ current: 'site', branding, base });
 if (!store.persistent) toast('Este navegador não deixou salvar dados: a demo funciona, mas reinicia ao recarregar.', 'error', 6000);
 
@@ -31,7 +36,8 @@ function renderServices() {
     ...CONFIG.services.map((s) =>
       h(
         'li',
-        { class: 'service-row' },
+        // Linha inteira clicável (mesma ação do botão; o botão continua para teclado e leitor de tela).
+        { class: 'service-row', onclick: (e) => { if (!e.target.closest('button')) openBooking({ serviceId: s.id }); } },
         h(
           'div',
           { class: 'service-row__info' },

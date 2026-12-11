@@ -26,3 +26,11 @@ São fotos ilustrativas e aparecem rotuladas assim no site. Num site real, troqu
 |---|---|---|
 | Anton (The Anton Project Authors) | Títulos | SIL Open Font License 1.1 (`assets/fonts/OFL-Anton.txt`) |
 | Inter (The Inter Project Authors) | Texto | SIL Open Font License 1.1 (`assets/fonts/OFL-Inter.txt`) |
+
+## Visual escuro (branch `visual-escuro`)
+
+| Arquivo | Uso | Origem |
+|---|---|---|
+| `hero-cadeira.webp` | Cadeira do bloco inicial | Recortada da imagem de referência enviada pelo dono do projeto (o círculo "Sua logo" foi apagado da imagem). Troque pelo arquivo original em alta quando tiver. |
+| `servicos-banner.webp` | Fundo da seção Serviços (toalha, pente e máquina) | Recortada da imagem de referência enviada pelo dono do projeto; os botões e linhas que estavam por cima foram apagados, o que deixou uma mancha leve sobre a máquina. Troque pelo original quando tiver. |
+| `logo-rafa.webp`, `logo-rafa-icone.webp` | Logo no topo do site e ícone no cabeçalho | Logo enviada pelo dono do projeto |

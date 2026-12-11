@@ -16,6 +16,10 @@ O que o produto promete: agendamento pelo celular, cliente reconhecido quando vo
 
 ---
 
+## Visual escuro (branch `visual-escuro`)
+
+Todo o tema escuro está em `css/escuro.css`, carregado depois dos outros CSS no site e no painel. Para voltar ao visual claro, basta tirar a linha `<link rel="stylesheet" href="css/escuro.css" />` do `index.html` e do `painel/index.html`. Paleta em variáveis no topo do arquivo (`--bg-0`, `--bg-1`, `--line`, `--text`, `--text-dim`, `--accent`, `--danger`, `--paper`). O modal de agendamento continua claro (fluxo não alterado).
+
 ## Rodar e testar
 
 Sem build e sem dependências.

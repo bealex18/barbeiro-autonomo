@@ -62,12 +62,12 @@ test('fotos: WebP ≤ 150 KB, width/height, lazy (menos a logo do topo) e alt', 
     assert.ok(statSync(join(root, 'assets/img', f)).size <= 150 * 1024, `${f} passa de 150 KB`);
   }
   const imgs = read('index.html').match(/<img[\s\S]*?\/>/g);
-  assert.ok(imgs.length >= 2 && imgs.length <= 5); // logo + no máximo 4 exemplos de corte
+  assert.ok(imgs.length >= 2 && imgs.length <= 7); // logos do topo + barbeiro + no máximo 4 exemplos de corte
   for (const tag of imgs) {
     assert.match(tag, /width="\d+"/);
     assert.match(tag, /height="\d+"/);
     assert.match(tag, /alt="[^"]{15,}"/);
-    if (tag.includes('logo.svg')) assert.ok(!tag.includes('loading="lazy"'));
+    if (/logo/.test(tag)) assert.ok(!tag.includes('loading="lazy"'));
     else assert.match(tag, /loading="lazy"/);
   }
 });
@@ -106,6 +106,7 @@ test('site do cliente não mostra link para o painel', () => {
 
 test('topo mostra o espaço da logo, não foto de pessoa', () => {
   const html = read('index.html');
-  assert.match(html, /assets\/img\/logo\.svg/);
+  assert.match(html, /assets\/img\/logo-rafa\.webp/);
+  assert.match(html, /assets\/img\/logo\.svg/); // espaço "Sua logo" quando o nome vem por ?nome=
   assert.ok(!/hero-corte-perfil/.test(html));
 });

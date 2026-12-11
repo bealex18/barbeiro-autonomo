@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/site.css" />
+    <link rel="stylesheet" href="css/escuro.css" />
     <script type="module" src="js/site.js"></script>
   </head>
   <body class="site">
@@ -21,8 +22,11 @@
     <header class="topbar">
       <div class="wrap topbar__in">
         <a class="topbar__brand" href="#topo">
-          <span class="topbar__name display" data-brand="name">Rafa Barbeiro</span>
-          <span class="topbar__place" data-brand="place">Méier · Rio de Janeiro</span>
+          <img class="topbar__logo" data-brand-logo src="assets/img/logo-rafa-icone.webp" width="128" height="128" alt="Logo do Rafa Barbeiro: letra R" />
+          <span class="topbar__text">
+            <span class="topbar__name display" data-brand="name">Rafa Barbeiro</span>
+            <span class="topbar__place" data-brand="place">Méier · Rio de Janeiro</span>
+          </span>
         </a>
         <button class="btn btn--primary topbar__cta" type="button" data-book>Agendar</button>
       </div>
@@ -34,7 +38,7 @@
       <section class="hero" id="topo" aria-labelledby="hero-title">
         <div class="wrap hero__grid">
           <div class="hero__text">
-            <h1 id="hero-title" class="hero__title display">Aqui você é sempre o primeiro da cadeira.</h1>
+            <h1 id="hero-title" class="hero__title display"><span class="hero__line"><span>Aqui você é</span></span> <span class="hero__line"><span>sempre o</span></span> <span class="hero__line"><span><span class="hero__accent">primeiro</span> da</span></span> <span class="hero__line"><span>cadeira.</span></span></h1>
             <p class="hero__lead">Marca pelo celular, chega no horário e senta. Sem fila na porta.</p>
 
             <button class="btn btn--primary btn--big hero__cta" type="button" data-book>Agendar meu horário</button>
@@ -56,8 +60,9 @@
             </ol>
           </div>
           <figure class="hero__logo">
-            <!-- Troque assets/img/logo.svg pela logo do barbeiro. -->
-            <img src="assets/img/logo.svg" width="400" height="400" alt="Espaço para a logo do barbeiro" fetchpriority="high" />
+            <!-- Logo do barbeiro. Com ?nome= (outro nome), ela some e volta o espaço "Sua logo". -->
+            <img data-brand-logo src="assets/img/logo-rafa.webp" width="520" height="426" alt="Logo do Rafa Barbeiro: letra R num círculo preto com faixa amarela" fetchpriority="high" />
+            <img data-brand-placeholder src="assets/img/logo.svg" width="400" height="400" alt="Espaço para a logo do barbeiro" hidden />
           </figure>
         </div>
       </section>
@@ -67,21 +72,6 @@
         <div class="wrap">
           <h2 id="services-title" class="section__title display">Serviços</h2>
           <ul class="service-list" id="service-list"></ul>
-        </div>
-      </section>
-
-      <!-- O barbeiro (autônomo: uma pessoa, não uma equipe) -->
-      <section class="section section--alt pro" id="barbeiro" aria-labelledby="barber-name">
-        <div class="wrap pro__wrap">
-          <p class="pro__bg-name display" id="barber-bg-name" aria-hidden="true">Rafa</p>
-          <div class="pro__info">
-            <p class="pro__eyebrow">Seu barbeiro <span class="tag tag--sim">Foto ilustrativa</span></p>
-            <h2 class="pro__name display" id="barber-name">Rafa</h2>
-            <p class="pro__slogan display" id="barber-slogan"></p>
-            <button class="btn btn--primary pro__btn" type="button" data-book>Agendar meu horário</button>
-          </div>
-          <!-- Recorte com fundo transparente: troque em js/config.js (barbers[0].cutout). -->
-          <img class="pro__photo" id="barber-photo" src="assets/img/barbeiro-solo.webp" width="760" height="912" loading="lazy" decoding="async" alt="Foto do barbeiro" />
         </div>
       </section>
 
@@ -106,6 +96,21 @@
               <span>Crespo</span>
             </li>
           </ul>
+        </div>
+      </section>
+
+      <!-- O barbeiro (autônomo: uma pessoa, não uma equipe) -->
+      <section class="section section--alt pro" id="barbeiro" aria-labelledby="barber-name">
+        <div class="wrap pro__wrap">
+          <p class="pro__bg-name display" id="barber-bg-name" aria-hidden="true">Rafa</p>
+          <div class="pro__info">
+            <p class="pro__eyebrow">Seu barbeiro <span class="tag tag--sim">Foto ilustrativa</span></p>
+            <h2 class="pro__name display" id="barber-name">Rafa</h2>
+            <p class="pro__slogan display" id="barber-slogan"></p>
+            <button class="btn btn--primary pro__btn" type="button" data-book>Agendar meu horário</button>
+          </div>
+          <!-- Recorte com fundo transparente: troque em js/config.js (barbers[0].cutout). -->
+          <img class="pro__photo" id="barber-photo" src="assets/img/barbeiro-solo.webp" width="760" height="912" loading="lazy" decoding="async" alt="Foto do barbeiro" />
         </div>
       </section>
 
